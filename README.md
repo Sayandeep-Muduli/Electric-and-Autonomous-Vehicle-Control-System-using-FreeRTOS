@@ -1,77 +1,65 @@
-ML-Based Real-Time Phishing URL Detection System
+ Electric and Autonomous Vehicle Control System Using FreeRTOS
 
-A browser-based phishing URL detection prototype that combines URL feature extraction, a machine-learning classifier, and a Chrome extension to warn users about potentially malicious links.
+A simulated embedded vehicle-control prototype using an ESP32 and FreeRTOS. The project demonstrates concurrent sensing, vehicle-control, and monitoring tasks, including ultrasonic obstacle detection and an obstacle-avoidance response.
+
  Overview
 
-The project is designed to inspect links before a user opens them. The Chrome extension detects link interaction and sends the URL to a locally running prediction API. The API extracts lexical features from the URL and passes them to a Random Forest classifier, which returns a prediction and confidence value. The extension can display a warning and prevent navigation when a URL is classified as malicious.
+The system models a small electric/autonomous vehicle controller. An ultrasonic sensor measures the distance to an obstacle. When an obstacle is detected within a configured threshold, the controller stops the vehicle, reverses briefly, turns, and resumes checking the path.
 
- Features
+The academic report describes a dual-core ESP32 design and the use of RTOS tasks and synchronization mechanisms to organize time-sensitive operations.
+ Key Functions
 
-- Chrome extension for monitoring links on web pages.
-- URL lexical feature extraction, including URL length, special-character patterns, IP-address usage, and suspicious keywords.
-- FastAPI endpoint for receiving URLs and returning predictions.
-- Random Forest classification for malicious/safe URL prediction.
-- Warning and blocked-page flow for URLs classified as malicious.
+- Ultrasonic distance measurement using an HC-SR04 sensor.
+- Obstacle detection and vehicle response.
+- Motor control through PWM and a motor driver.
+- Steering control using a servo.
+- Periodic status/telemetry display.
+- FreeRTOS task-based execution and synchronization.
 
-Architecture
+ Hardware and Tools
 
-1. The browser extension detects a link interaction.
-2. It sends the URL to the local FastAPI service (`http://localhost:8000/predict`).
-3. The backend extracts numerical URL features.
-4. The Random Forest model predicts whether the URL is malicious or safe.
-5. The extension uses the response to warn the user and, for a malicious result, block navigation.
+- ESP32-WROOM-32 / ESP32 DevKit
+- HC-SR04 ultrasonic sensor
+- Motor driver and DC motors
+- Servo motor
+- OLED display (where included in the simulation)
+- Wokwi simulator
+- FreeRTOS
+- PlatformIO / Arduino framework (match this to the included project configuration)
 
- Technology Stack
+ Architecture
 
-- Python
-- FastAPI
-- JavaScript
-- Chrome Extensions
-- Random Forest
-- URL lexical feature extraction
+The design separates sensing and control work into concurrent tasks. RTOS queues, event groups, and mutexes can be used to coordinate sensor readings, safety events, and shared peripherals. The exact task names, priorities, core assignments, and pin mappings should be checked against the source code and Wokwi diagram in this repository.
 
- Running the Project
+ Run / Simulate
 
-The exact commands depend on the files and model artifact included in this repository. A typical local setup is:
+If the repository uses PlatformIO:
 
 ```bash
-# Create and activate a virtual environment
-python -m venv .venv
-
-# Windows
-.venv\Scripts\activate
-
-# macOS/Linux
-source .venv/bin/activate
-
-# Install the backend dependencies
-pip install -r requirements.txt
-
-# Start the API (adjust the module name if your entry file differs)
-uvicorn main:app --reload --host 127.0.0.1 --port 8000
+# Install PlatformIO (VS Code extension or PlatformIO Core)
+pio run
 ```
 
-Then load the Chrome extension:
-1. Open `chrome://extensions`.
-2. Enable **Developer mode**.
-3. Select **Load unpacked**.
-4. Choose the extension directory.
-5. Keep the API running locally while testing the extension.
+Open the project in VS Code with the PlatformIO extension, then start the Wokwi simulation using the included diagram/configuration if present.
 
- Update the command above to match the actual backend filename and confirm that the trained model file is present before publishing.
+If using a Wokwi browser project, open the project in Wokwi and start the simulation there.
 
- Project Scope and Notes
+ Pin Configuration
 
-This is an academic prototype. The model's accuracy, false-positive rate, latency, and performance on unseen URLs should be reported only after testing against a documented dataset. A local API at `localhost` is intended for development/testing and is not a public production deployment.
+Use the actual wiring diagram as the source of truth. Do not assume that example pin numbers in this README match your final circuit. Document the GPIO mapping from the included Wokwi diagram or `diagram.json` here before publishing.
+
+ Safety and Limitations
+
+This is an educational simulation/prototype, not a road-ready vehicle controller. Simulated sensor values and motor outputs do not establish real-world braking performance, functional safety, or automotive reliability. Verify all wiring, thresholds, timing, and control behaviour in simulation before demonstrating the project.
 
  Contributors
 
-Collaborative academic project. My contribution focused on the frontend/browser-extension workflow and URL feature extraction. The machine-learning model training was handled by a teammate.
+Collaborative academic project. The implementation was reconstructed from the project report and screenshots for repository preparation; it should be tested against the intended Wokwi setup before being presented as a verified working build.
 
  Future Improvements
 
-- Evaluate with a separate, unseen test dataset.
-- Add precision, recall, F1-score, and confusion-matrix reporting.
-- Improve handling of API downtime and network errors.
-- Package and deploy the prediction service securely for broader use.
-- Add tests for benign, suspicious, malformed, and edge-case URLs.
+- Add additional sensors and sensor-fusion logic.
+- Add CAN-bus communication between controller modules.
+- Improve battery-state estimation and monitoring.
+- Add automated tests for obstacle and emergency-stop scenarios.
+- Validate timing and control behaviour with repeatable measurements.
